@@ -9,7 +9,11 @@ Initial release of maxulysse/certificate, created with the [nf-core](https://nf-
 
 ### `Added`
 
+- Add `--watermark` to print SPECIMEN across the certificates
+
 ### `Fixed`
+
+- Fix the `Signature` label in the attendance template
 
 ### `Dependencies`
 
