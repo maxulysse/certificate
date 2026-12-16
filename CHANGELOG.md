@@ -11,9 +11,15 @@ Initial release of maxulysse/certificate, created with the [nf-core](https://nf-
 
 - Add `--watermark` to print SPECIMEN across the certificates
 
+### `Changed`
+
+- Work directly on `main`, without a `dev` branch
+- Test with Docker only in CI
+
 ### `Fixed`
 
 - Fix the `Signature` label in the attendance template
+- Set the default branch to `main`, so `nextflow run maxulysse/certificate` finds the pipeline
 - Remove `nextflow.preview.output`, so the pipeline starts on Nextflow 25.10 and later
 
 ### `Dependencies`
@@ -21,3 +27,7 @@ Initial release of maxulysse/certificate, created with the [nf-core](https://nf-
 - Raise the minimum Nextflow version to 25.10.4
 
 ### `Deprecated`
+
+### `Removed`
+
+- Remove the branch protection and pipeline download workflows
