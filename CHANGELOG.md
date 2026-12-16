@@ -14,7 +14,10 @@ Initial release of maxulysse/certificate, created with the [nf-core](https://nf-
 ### `Fixed`
 
 - Fix the `Signature` label in the attendance template
+- Remove `nextflow.preview.output`, so the pipeline starts on Nextflow 25.10 and later
 
 ### `Dependencies`
+
+- Raise the minimum Nextflow version to 25.10.4
 
 ### `Deprecated`
