@@ -29,6 +29,12 @@
                     "description": "The output directory where the results will be saved. You have to use absolute paths to storage on Cloud infrastructure.",
                     "fa_icon": "fas fa-folder-open"
                 },
+                "watermark": {
+                    "type": "boolean",
+                    "description": "Print SPECIMEN across the certificates.",
+                    "help_text": "Use it to share drafts or examples that cannot be mistaken for real certificates.",
+                    "fa_icon": "fas fa-stamp"
+                },
                 "email": {
                     "type": "string",
                     "description": "Email address for completion summary.",

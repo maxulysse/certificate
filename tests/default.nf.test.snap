@@ -1,4 +1,30 @@
 {
+    "-profile test --watermark": {
+        "content": [
+            2,
+            {
+                "INKSCAPE": {
+                    "inkscape": 1.4
+                }
+            },
+            [
+                "pdf",
+                "pdf/GG.pdf",
+                "pdf/MaximeGarcia.pdf",
+                "pipeline_info",
+                "pipeline_info/certificate_software_versions.yml",
+                "svg",
+                "svg/GG.svg",
+                "svg/MaximeGarcia.svg"
+            ],
+            "no stable content"
+        ],
+        "meta": {
+            "nf-test": "0.9.3",
+            "nextflow": "25.04.6"
+        },
+        "timestamp": "2026-12-16T10:57:15.465996326"
+    },
     "-profile test": {
         "content": [
             2,

@@ -7,8 +7,6 @@
 ----------------------------------------------------------------------------------------
 */
 
-nextflow.preview.output = true
-
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     IMPORT FUNCTIONS / MODULES / SUBWORKFLOWS / WORKFLOWS
@@ -36,7 +34,7 @@ workflow GENERATE_CERTIFICATE {
     samplesheet // channel: samplesheet read in from --input
 
     main:
-    INKSCAPE(samplesheet)
+    INKSCAPE(samplesheet, params.watermark)
 
     emit:
     pdf = INKSCAPE.out.pdf
