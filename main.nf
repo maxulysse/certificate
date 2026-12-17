@@ -36,16 +36,14 @@ workflow {
         params,
         params.outdir,
         params.input,
+        params.watermark,
         params.help,
         params.help_full,
         params.show_hidden,
     )
 
     // MODULE: Convert the filled in SVG certificates to PDF
-    INKSCAPE(
-        PIPELINE_INITIALISATION.out.samplesheet,
-        params.watermark,
-    )
+    INKSCAPE(PIPELINE_INITIALISATION.out.samplesheet)
 
     // Collate and save software versions
     softwareVersionsToYAML(

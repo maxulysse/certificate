@@ -1,0 +1,5 @@
+name,certificate,place_date,signature,text_line1,text_line2,text_line3
+Siobhan O'Brien,https://raw.githubusercontent.com/maxulysse/certificate/main/assets/certificate_attendance.svg,March 24th-26th 2025,Maxime Garcia,R&D,Mostly Harmless,
+Tom & Ann,https://raw.githubusercontent.com/maxulysse/certificate/main/assets/certificate_attendance.svg,March 24th-26th 2025,Maxime Garcia,a < b > c,Mostly Harmless,
+Zoë (Łucja) Müller,https://raw.githubusercontent.com/maxulysse/certificate/main/assets/certificate_attendance.svg,March 24th-26th 2025,Maxime Garcia,nf-core/hackathon,Mostly Harmless,
+Ann/Lee $(id),https://raw.githubusercontent.com/maxulysse/certificate/main/assets/certificate_attendance.svg,March 24th-26th 2025,Maxime Garcia,nf-core/hackathon,Mostly Harmless,
