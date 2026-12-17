@@ -37,7 +37,8 @@ nextflow_pipeline {
         then {
             assert workflow.failed
             assertAll(
-                { assert workflow.stdout.toString().contains("MaximeGarcia.pdf: Maxime Garcia, MaximeGarcia") },
+                // Nextflow 26.12 logs to stderr, earlier versions to stdout
+                { assert (workflow.stdout + workflow.stderr).toString().contains("MaximeGarcia.pdf: Maxime Garcia, MaximeGarcia") },
                 { assert !path("$outputDir/svg").toFile().exists() }
             )
         }
