@@ -6,13 +6,26 @@ This document describes the output produced by the pipeline.
 
 The directories listed below will be created in the results directory after the pipeline has finished. All paths are relative to the top-level results directory.
 
-<!-- TODO nf-core: Write this documentation describing your workflow's output -->
-
 ## Pipeline overview
 
 The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes data using the following steps:
 
+- [Certificates](#certificates) - One certificate per participant
 - [Pipeline information](#pipeline-information) - Report metrics generated during the workflow execution
+
+### Certificates
+
+<details markdown="1">
+<summary>Output files</summary>
+
+- `pdf/`
+  - `<name>.pdf`: certificate.
+- `svg/`
+  - `<name>.svg`: filled in template.
+
+</details>
+
+File names keep only the letters, digits, `.`, `_` and `-` of the name: Siobhan O'Brien gets `SiobhanOBrien.pdf`. The certificate shows the full name.
 
 ### Pipeline information
 
