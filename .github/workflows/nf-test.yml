@@ -68,7 +68,7 @@ jobs:
         shard: ${{ fromJson(needs.nf-test-changes.outputs.shard) }}
         profile: [docker]
         NXF_VER:
-          - "25.10.4"
+          - "26.04.0"
           - "latest-everything"
     env:
       NXF_ANSI_LOG: false

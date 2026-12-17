@@ -13,32 +13,10 @@
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
 
-include { softwareVersionsToYAML  } from './subworkflows/local/utils_nfcore_certificate_pipeline'
-
 include { INKSCAPE                } from './modules/local/inkscape'
-
 include { PIPELINE_INITIALISATION } from './subworkflows/local/utils_nfcore_certificate_pipeline'
 include { PIPELINE_COMPLETION     } from './subworkflows/local/utils_nfcore_certificate_pipeline'
-
-/*
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    NAMED WORKFLOWS FOR PIPELINE
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-*/
-
-//
-// WORKFLOW: Run main analysis pipeline depending on type of input
-//
-workflow GENERATE_CERTIFICATE {
-    take:
-    samplesheet // channel: samplesheet read in from --input
-
-    main:
-    INKSCAPE(samplesheet, params.watermark)
-
-    emit:
-    pdf = INKSCAPE.out.pdf
-}
+include { softwareVersionsToYAML  } from 'plugin/nf-core-utils'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -47,6 +25,7 @@ workflow GENERATE_CERTIFICATE {
 */
 
 workflow {
+
     main:
     // SUBWORKFLOW: Run initialisation tasks
     PIPELINE_INITIALISATION(
@@ -54,20 +33,30 @@ workflow {
         params.validate_params,
         params.monochrome_logs,
         args,
+        params,
         params.outdir,
         params.input,
         params.help,
         params.help_full,
-        params.show_hidden
+        params.show_hidden,
     )
 
-    // WORKFLOW: Run main workflow
-    GENERATE_CERTIFICATE(
-        PIPELINE_INITIALISATION.out.samplesheet
+    // MODULE: Convert the filled in SVG certificates to PDF
+    INKSCAPE(
+        PIPELINE_INITIALISATION.out.samplesheet,
+        params.watermark,
     )
 
     // Collate and save software versions
-    softwareVersionsToYAML(channel.topic('versions')).collectFile(storeDir: "${params.outdir}/pipeline_info", name: 'certificate_software_versions.yml', sort: false, cache: false)
+    softwareVersionsToYAML(
+        softwareVersions: channel.topic("versions"),
+        nextflowVersion: workflow.nextflow.version,
+    ).collectFile(
+        storeDir: "${params.outdir}/pipeline_info",
+        name: 'certificate_software_versions.yml',
+        sort: true,
+        newLine: true,
+    )
 
     // SUBWORKFLOW: Run completion tasks
     PIPELINE_COMPLETION(
@@ -79,7 +68,7 @@ workflow {
     )
 
     publish:
-    pdf = GENERATE_CERTIFICATE.out.pdf
+    pdf = INKSCAPE.out.pdf
 }
 
 output {

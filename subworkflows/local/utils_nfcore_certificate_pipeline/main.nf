@@ -4,20 +4,23 @@
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    IMPORT FUNCTIONS / MODULES / SUBWORKFLOWS
+    IMPORT FUNCTIONS
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
 
-include { UTILS_NFSCHEMA_PLUGIN     } from '../../nf-core/utils_nfschema_plugin'
-include { paramsSummaryMap          } from 'plugin/nf-schema'
-include { samplesheetToList         } from 'plugin/nf-schema'
-include { paramsHelp                } from 'plugin/nf-schema'
-include { completionEmail           } from '../../nf-core/utils_nfcore_pipeline'
-include { completionSummary         } from '../../nf-core/utils_nfcore_pipeline'
-include { processVersionsFromYAML   } from '../../nf-core/utils_nfcore_pipeline'
-include { workflowVersionToYAML     } from '../../nf-core/utils_nfcore_pipeline'
-include { UTILS_NFCORE_PIPELINE     } from '../../nf-core/utils_nfcore_pipeline'
-include { UTILS_NEXTFLOW_PIPELINE   } from '../../nf-core/utils_nextflow_pipeline'
+include { checkCondaChannels   } from 'plugin/nf-core-utils'
+include { checkConfigProvided  } from 'plugin/nf-core-utils'
+include { checkProfileProvided } from 'plugin/nf-core-utils'
+include { completionEmail      } from 'plugin/nf-core-utils'
+include { completionSummary    } from 'plugin/nf-core-utils'
+include { dumpParametersToJSON } from 'plugin/nf-core-utils'
+include { getWorkflowVersion   } from 'plugin/nf-core-utils'
+
+include { paramsHelp           } from 'plugin/nf-schema'
+include { paramsSummaryLog     } from 'plugin/nf-schema'
+include { paramsSummaryMap     } from 'plugin/nf-schema'
+include { samplesheetToList    } from 'plugin/nf-schema'
+include { validateParameters   } from 'plugin/nf-schema'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -31,6 +34,7 @@ workflow PIPELINE_INITIALISATION {
     validate_params   // boolean: Boolean whether to validate parameters against the schema at runtime
     monochrome_logs   // boolean: Do not use coloured log outputs
     nextflow_cli_args //   array: List of positional nextflow CLI args
+    pipeline_params   //     map: All pipeline parameters, saved to a JSON file
     outdir            //  string: The output directory where the results will be saved
     input             //  string: Path to input samplesheet
     help              // boolean: Display help message and exit
@@ -38,67 +42,58 @@ workflow PIPELINE_INITIALISATION {
     show_hidden       // boolean: Show hidden parameters in the help message
 
     main:
-
-    ch_versions = channel.empty()
-
-    //
-    // Print version and exit if required and dump pipeline parameters to JSON file
-    //
-    UTILS_NEXTFLOW_PIPELINE(
-        version,
-        true,
-        outdir,
-        workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1,
-    )
-
-    //
-    // Validate parameters and generate parameter summary to stdout
-    //
-
-    def before_text = ""
-    def after_text = ""
-    if (monochrome_logs) {
-        before_text = before_text.replaceAll(/\033\[[0-9;]*m/, '')
+    // Print workflow version and exit on --version
+    if (version) {
+        log.info("${workflow.manifest.name} ${getWorkflowVersion()}")
+        System.exit(0)
     }
 
-    command = "nextflow run ${workflow.manifest.name} -profile <docker/singularity/.../institute> --input samplesheet.csv --outdir <OUTDIR>"
+    // Print help message and exit on --help or --help_full
+    if (help || help_full) {
+        log.info(
+            paramsHelp(
+                [
+                    command: "nextflow run ${workflow.manifest.name} -profile <docker/singularity/.../institute> --input samplesheet.csv --outdir <OUTDIR>",
+                    showHidden: show_hidden,
+                    fullHelp: help_full,
+                ],
+                (help instanceof String && help != "true") ? help : "",
+            )
+        )
+        System.exit(0)
+    }
 
-    UTILS_NFSCHEMA_PLUGIN (
-        workflow,
-        validate_params,
-        null,
-        help,
-        help_full,
-        show_hidden,
-        before_text,
-        after_text,
-        command,
-        null
-    )
+    // Dump pipeline parameters to a JSON file
+    if (outdir) {
+        dumpParametersToJSON(outdir, pipeline_params)
+    }
 
-    //
+    // When running with Conda, warn if channels have not been set-up appropriately
+    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
+        checkCondaChannels()
+    }
+
     // Check config provided to the pipeline
-    //
-    UTILS_NFCORE_PIPELINE(
-        nextflow_cli_args
-    )
+    checkConfigProvided()
+    checkProfileProvided(nextflow_cli_args, monochrome_logs)
 
-    //
+    // Print the parameters that differ from the defaults, then validate them
+    log.info(paramsSummaryLog(workflow))
+    if (validate_params) {
+        validateParameters()
+    }
+
     // Create channel from input file provided through params.input
-    //
-
     ch_samplesheet = channel.fromList(samplesheetToList(input, "${projectDir}/assets/schema_input.json"))
         .map { meta, certificate ->
             [meta + [name: meta.id, id: meta.id.replaceAll(' ', '')], certificate]
         }
         .map { meta, certificate ->
-            update_svg(meta, certificate)
+            update_svg(meta, certificate, outdir)
         }
 
     emit:
     samplesheet = ch_samplesheet
-    svg         = ch_samplesheet
-    versions    = ch_versions
 }
 
 /*
@@ -135,11 +130,10 @@ workflow PIPELINE_COMPLETION {
         }
 
         completionSummary(monochrome_logs)
-
     }
 
     workflow.onError {
-        log.error "Pipeline failed. Please refer to troubleshooting docs for common issues: https://nf-co.re/docs/running/troubleshooting"
+        log.error("Pipeline failed. Please refer to troubleshooting docs for common issues: https://nf-co.re/docs/running/troubleshooting")
     }
 }
 
@@ -149,112 +143,20 @@ workflow PIPELINE_COMPLETION {
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
 
-// Change all igenomes base parameter values in the file to the correct value
-def update_svg(meta, certificate) {
-    def correct_svg_file = file(certificate, checkIfExists: true)
+// Copy the certificate template to the output directory, and fill it in for a participant
+def update_svg(meta, certificate, outdir) {
+    def template = file(certificate, checkIfExists: true)
 
-    // Create the SVG output directory
-    def svg_output_dir = file("${params.outdir}/svg")
-    svg_output_dir.mkdirs()
+    file("${outdir}/svg").mkdirs()
 
-    def staged_svg_file = "${params.outdir}/svg/${meta.id}.svg"
-    correct_svg_file.copyTo(staged_svg_file)
-    correct_svg_file = file(staged_svg_file, checkIfExists: true)
+    def svg = file("${outdir}/svg/${meta.id}.svg")
+    svg.text = template.text
+        .replace('Participant_Name', meta.name)
+        .replace('TEXT_LINE1', meta.text_line1)
+        .replace('TEXT_LINE2', meta.text_line2)
+        .replace('TEXT_LINE3', meta.text_line3)
+        .replace('PLACE_DATE', meta.place_date)
+        .replace('Signature_To_Replace', meta.signature)
 
-    // Use a local variable to accumulate changes
-    def updated_svg_content = correct_svg_file.text
-    updated_svg_content = updated_svg_content.replace('Participant_Name', meta.name)
-
-    updated_svg_content = updated_svg_content.replace('TEXT_LINE1', meta.text_line1)
-    updated_svg_content = updated_svg_content.replace('TEXT_LINE2', meta.text_line2)
-    updated_svg_content = updated_svg_content.replace('TEXT_LINE3', meta.text_line3)
-    updated_svg_content = updated_svg_content.replace('PLACE_DATE', meta.place_date)
-    updated_svg_content = updated_svg_content.replace('Signature_To_Replace', meta.signature)
-
-    correct_svg_file.text = updated_svg_content
-
-    return [meta, correct_svg_file]
-}
-
-//
-// Get channel of software versions used in pipeline in YAML format
-//
-def softwareVersionsToYAML(ch_versions) {
-    return ch_versions
-        .map { process, tool, version ->
-            def yaml = """
-            ${process}:
-                ${tool}: ${version}
-            """.stripIndent().trim()
-            return yaml
-        }
-        .unique()
-        .map { version -> processVersionsFromYAML(version) + '\n' }
-        .unique()
-        .mix(channel.of(workflowVersionToYAML() + '\n'))
-}
-
-//
-// Generate methods description for MultiQC
-//
-def toolCitationText() {
-    // TODO nf-core: Optionally add in-text citation tools to this list.
-    // Can use ternary operators to dynamically construct based conditions, e.g. params["run_xyz"] ? "Tool (Foo et al. 2023)" : "",
-    // Uncomment function in methodsDescriptionText to render in MultiQC report
-    def citation_text = [
-        "Tools used in the workflow included:",
-        ".",
-    ].join(' ').trim()
-
-    return citation_text
-}
-
-def toolBibliographyText() {
-    // TODO nf-core: Optionally add bibliographic entries to this list.
-    // Can use ternary operators to dynamically construct based conditions, e.g. params["run_xyz"] ? "<li>Author (2023) Pub name, Journal, DOI</li>" : "",
-    // Uncomment function in methodsDescriptionText to render in MultiQC report
-    def reference_text = [
-    ].join(' ').trim()
-
-    return reference_text
-}
-
-def methodsDescriptionText(mqc_methods_yaml) {
-    // Convert  to a named map so can be used as with familiar NXF ${workflow} variable syntax in the MultiQC YML file
-    def meta = [:]
-    meta.workflow = workflow.toMap()
-    meta["manifest_map"] = workflow.manifest.toMap()
-
-    // Pipeline DOI
-    if (meta.manifest_map.doi) {
-        // Using a loop to handle multiple DOIs
-        // Removing `https://doi.org/` to handle pipelines using DOIs vs DOI resolvers
-        // Removing ` ` since the manifest.doi is a string and not a proper list
-        def temp_doi_ref = ""
-        def manifest_doi = meta.manifest_map.doi.tokenize(",")
-        manifest_doi.each { doi_ref ->
-            temp_doi_ref += "(doi: <a href=\'https://doi.org/${doi_ref.replace("https://doi.org/", "").replace(" ", "")}\'>${doi_ref.replace("https://doi.org/", "").replace(" ", "")}</a>), "
-        }
-        meta["doi_text"] = temp_doi_ref.substring(0, temp_doi_ref.length() - 2)
-    }
-    else {
-        meta["doi_text"] = ""
-    }
-    meta["nodoi_text"] = meta.manifest_map.doi ? "" : "<li>If available, make sure to update the text to include the Zenodo DOI of version of the pipeline used. </li>"
-
-    // Tool references
-    meta["tool_citations"] = ""
-    meta["tool_bibliography"] = ""
-
-    // TODO nf-core: Only uncomment below if logic in toolCitationText/toolBibliographyText has been filled!
-    // meta["tool_citations"] = toolCitationText().replaceAll(", \\.", ".").replaceAll("\\. \\.", ".").replaceAll(", \\.", ".")
-    // meta["tool_bibliography"] = toolBibliographyText()
-
-
-    def methods_text = mqc_methods_yaml.text
-
-    def engine = new groovy.text.SimpleTemplateEngine()
-    def description_html = engine.createTemplate(methods_text).make(meta)
-
-    return description_html.toString()
+    return [meta, svg]
 }
