@@ -3,7 +3,7 @@
         "content": [
             {
                 "INKSCAPE": {
-                    "inkscape": 1.4
+                    "inkscape": "1.4"
                 }
             },
             [
@@ -18,17 +18,17 @@
             ],
             "no stable content"
         ],
-        "timestamp": "2026-12-17T09:48:26.808442792",
+        "timestamp": "2026-12-17T10:11:15.168558116",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "25.10.4"
+            "nextflow": "26.04.0"
         }
     },
     "-profile test": {
         "content": [
             {
                 "INKSCAPE": {
-                    "inkscape": 1.4
+                    "inkscape": "1.4"
                 }
             },
             [
@@ -43,10 +43,10 @@
             ],
             "no stable content"
         ],
-        "timestamp": "2026-12-17T09:48:16.592073326",
+        "timestamp": "2026-12-17T10:11:05.053666952",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "25.10.4"
+            "nextflow": "26.04.0"
         }
     }
 }

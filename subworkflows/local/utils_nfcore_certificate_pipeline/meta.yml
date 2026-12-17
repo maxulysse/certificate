@@ -1,0 +1,24 @@
+name: utils_nfcore_certificate_pipeline
+description: |
+  Subworkflows specific to the maxulysse/certificate pipeline.
+  PIPELINE_INITIALISATION prints the help and version, validates the parameters and fills in the SVG certificates.
+  PIPELINE_COMPLETION sends the completion email and prints the summary.
+keywords:
+  - certificate
+  - completion
+  - initialisation
+  - pipeline
+  - validation
+components: []
+input:
+  - samplesheet:
+      type: file
+      description: Samplesheet with one participant per row, given with --input
+      pattern: "*.csv"
+output:
+  - samplesheet:
+      type: file
+      description: Channel with the metadata and the filled in SVG certificate of each participant
+      pattern: "*.svg"
+authors:
+  - "@maxulysse"

@@ -24,8 +24,9 @@ Initial release of maxulysse/certificate, created with the [nf-core](https://nf-
 
 ### `Dependencies`
 
-- Raise the minimum Nextflow version to 25.10.4
+- Raise the minimum Nextflow version to 26.04.0
 - Update the nf-core template to 4.2.2
+- Use the `nf-core-utils` plugin 0.8.0 instead of the nf-core utils subworkflows
 
 ### `Deprecated`
 
