@@ -3,7 +3,7 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## v1.0.0dev - [date]
+## v1.0.0dev - [unreleased<!-- TODO nf-core: replace with date on release -->]
 
 Initial release of maxulysse/certificate, created with the [nf-core](https://nf-co.re/) template.
 
@@ -25,6 +25,7 @@ Initial release of maxulysse/certificate, created with the [nf-core](https://nf-
 ### `Dependencies`
 
 - Raise the minimum Nextflow version to 25.10.4
+- Update the nf-core template to 4.2.2
 
 ### `Deprecated`
 
