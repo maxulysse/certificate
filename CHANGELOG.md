@@ -18,6 +18,9 @@ Initial release of maxulysse/certificate, created with the [nf-core](https://nf-
 
 ### `Fixed`
 
+- Print the watermark on the published SVG certificates too, not only on the PDF
+- Stop when several participants would get the same certificate file, instead of keeping only one
+- Accept names and texts with special characters, such as `O'Brien` or `Tom & Ann`
 - Fix the `Signature` label in the attendance template
 - Set the default branch to `main`, so `nextflow run maxulysse/certificate` finds the pipeline
 - Remove `nextflow.preview.output`, so the pipeline starts on Nextflow 25.10 and later

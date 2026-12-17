@@ -1,0 +1,25 @@
+{
+    "names with special characters": {
+        "content": [
+            [
+                "pdf",
+                "pdf/AnnLeeid.pdf",
+                "pdf/SiobhanOBrien.pdf",
+                "pdf/TomAnn.pdf",
+                "pdf/Zo\u00eb\u0141ucjaM\u00fcller.pdf",
+                "pipeline_info",
+                "pipeline_info/certificate_software_versions.yml",
+                "svg",
+                "svg/AnnLeeid.svg",
+                "svg/SiobhanOBrien.svg",
+                "svg/TomAnn.svg",
+                "svg/Zo\u00eb\u0141ucjaM\u00fcller.svg"
+            ]
+        ],
+        "timestamp": "2026-12-17T10:45:24.124356255",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    }
+}

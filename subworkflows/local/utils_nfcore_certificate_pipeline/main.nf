@@ -37,6 +37,7 @@ workflow PIPELINE_INITIALISATION {
     pipeline_params   //     map: All pipeline parameters, saved to a JSON file
     outdir            //  string: The output directory where the results will be saved
     input             //  string: Path to input samplesheet
+    watermark         // boolean: Print SPECIMEN across the certificates
     help              // boolean: Display help message and exit
     help_full         // boolean: Show the full help message
     show_hidden       // boolean: Show hidden parameters in the help message
@@ -84,12 +85,9 @@ workflow PIPELINE_INITIALISATION {
     }
 
     // Create channel from input file provided through params.input
-    ch_samplesheet = channel.fromList(samplesheetToList(input, "${projectDir}/assets/schema_input.json"))
+    ch_samplesheet = channel.fromList(readSamplesheet(input))
         .map { meta, certificate ->
-            [meta + [name: meta.id, id: meta.id.replaceAll(' ', '')], certificate]
-        }
-        .map { meta, certificate ->
-            update_svg(meta, certificate, outdir)
+            fillCertificate(meta, certificate, outdir, watermark)
         }
 
     emit:
@@ -143,20 +141,54 @@ workflow PIPELINE_COMPLETION {
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
 
-// Copy the certificate template to the output directory, and fill it in for a participant
-def update_svg(meta, certificate, outdir) {
-    def template = file(certificate, checkIfExists: true)
+// Read the samplesheet, and give each participant an id that is safe to use as a file name
+def readSamplesheet(input) {
+    def participants = samplesheetToList(input, "${projectDir}/assets/schema_input.json").collect { meta, certificate ->
+        [meta + [name: meta.id, id: meta.id.replaceAll(/[^\p{L}\p{M}\p{N}._-]/, '')], certificate]
+    }
+
+    def unnamed = participants.findAll { meta, _certificate -> !meta.id }.collect { meta, _certificate -> meta.name }
+    if (unnamed) {
+        error("Participant names need at least one letter or digit: ${unnamed.join(', ')}")
+    }
+
+    def duplicates = participants.groupBy { meta, _certificate -> meta.id }.findAll { _id, rows -> rows.size() > 1 }
+    if (duplicates) {
+        def names = duplicates.collect { id, rows -> "  ${id}.pdf: ${rows.collect { meta, _certificate -> meta.name }.join(', ')}" }
+        error("Several participants would get the same certificate file, make their names unique in the samplesheet:\n${names.join('\n')}")
+    }
+
+    return participants
+}
+
+// Fill in the certificate template for a participant, in the output directory
+def fillCertificate(meta, certificate, outdir, watermark) {
+    def content = file(certificate, checkIfExists: true).text
+        .replace('Participant_Name', escapeXml(meta.name))
+        .replace('TEXT_LINE1', escapeXml(meta.text_line1))
+        .replace('TEXT_LINE2', escapeXml(meta.text_line2))
+        .replace('TEXT_LINE3', escapeXml(meta.text_line3))
+        .replace('PLACE_DATE', escapeXml(meta.place_date))
+        .replace('Signature_To_Replace', escapeXml(meta.signature))
 
     file("${outdir}/svg").mkdirs()
-
     def svg = file("${outdir}/svg/${meta.id}.svg")
-    svg.text = template.text
-        .replace('Participant_Name', meta.name)
-        .replace('TEXT_LINE1', meta.text_line1)
-        .replace('TEXT_LINE2', meta.text_line2)
-        .replace('TEXT_LINE3', meta.text_line3)
-        .replace('PLACE_DATE', meta.place_date)
-        .replace('Signature_To_Replace', meta.signature)
+    svg.text = watermark ? addWatermark(content, certificate) : content
 
     return [meta, svg]
+}
+
+// Print SPECIMEN across an SVG, as a pattern so it covers the whole page whatever the template size
+def addWatermark(content, certificate) {
+    def end = content.lastIndexOf('</svg>')
+    if (end < 0) {
+        error("Cannot add the watermark, no closing </svg> tag in ${certificate}")
+    }
+    def specimen = '<defs><pattern id="specimen" width="240" height="120" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><text x="120" y="60" font-size="40" font-family="sans-serif" text-anchor="middle" fill="red" fill-opacity="0.4">SPECIMEN</text></pattern></defs><rect width="100%" height="100%" fill="url(#specimen)"/>'
+    return content.substring(0, end) + specimen + content.substring(end)
+}
+
+// Escape the characters that have a meaning in XML
+def escapeXml(text) {
+    return text.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;').replace('"', '&quot;').replace("'", '&apos;')
 }

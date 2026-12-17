@@ -1,0 +1,45 @@
+nextflow_pipeline {
+
+    name "Test participant names"
+    script "../main.nf"
+    tag "pipeline"
+
+    test("names with special characters") {
+
+        when {
+            params {
+                input  = "${projectDir}/tests/csv/1.0/special_characters.csv"
+                outdir = "$outputDir"
+            }
+        }
+
+        then {
+            assert workflow.success
+            assertAll(
+                { assert path("$outputDir/svg/SiobhanOBrien.svg").text.contains("Siobhan O&apos;Brien") },
+                { assert path("$outputDir/svg/TomAnn.svg").text.contains("Tom &amp; Ann") },
+                { assert snapshot(
+                    getAllFilesFromDir(params.outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}'])
+                ).match() }
+            )
+        }
+    }
+
+    test("duplicated names") {
+
+        when {
+            params {
+                input  = "${projectDir}/tests/csv/1.0/duplicated_names.csv"
+                outdir = "$outputDir"
+            }
+        }
+
+        then {
+            assert workflow.failed
+            assertAll(
+                { assert workflow.stdout.toString().contains("MaximeGarcia.pdf: Maxime Garcia, MaximeGarcia") },
+                { assert !path("$outputDir/svg").toFile().exists() }
+            )
+        }
+    }
+}
