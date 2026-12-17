@@ -9,7 +9,7 @@
         "properties": {
             "name": {
                 "type": "string",
-                "errorMessage": "Participant name must be provided",
+                "errorMessage": "Name must be text, not only a number",
                 "meta": ["id"]
             },
             "certificate": {
@@ -17,35 +17,35 @@
                 "format": "file-path",
                 "exists": true,
                 "pattern": "^\\S+\\.svg$",
-                "errorMessage": "SVG source file, cannot contain spaces and must have extension '.svg'"
+                "errorMessage": "Template must be an existing '.svg' file, without spaces in its path"
             },
             "place_date": {
                 "type": "string",
                 "meta": ["place_date"],
-                "errorMessage": "Place_date/Date must be provided"
+                "errorMessage": "Place and date must be text, not only a number"
             },
             "signature": {
                 "type": "string",
                 "meta": ["signature"],
-                "errorMessage": "Signature must be provided"
+                "errorMessage": "Signature must be text, not only a number"
             },
             "text_line1": {
                 "type": "string",
                 "meta": ["text_line1"],
                 "default": "",
-                "errorMessage": "Text line 1 should be provided"
+                "errorMessage": "Text line 1 must be text, not only a number"
             },
             "text_line2": {
                 "type": "string",
                 "default": "",
                 "meta": ["text_line2"],
-                "errorMessage": "Text line 2 should be provided"
+                "errorMessage": "Text line 2 must be text, not only a number"
             },
             "text_line3": {
                 "type": "string",
                 "meta": ["text_line3"],
                 "default": "",
-                "errorMessage": "Text line 3 should be provided"
+                "errorMessage": "Text line 3 must be text, not only a number"
             }
         },
         "required": ["name", "certificate", "place_date", "signature"]

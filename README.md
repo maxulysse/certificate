@@ -13,29 +13,27 @@
 
 ## Introduction
 
-**maxulysse/certificate** is a pipeline that makes PDF certificates, for example for everyone who attended a training or a hackathon.
+**maxulysse/certificate** makes PDF certificates for the participants of an event.
 
 For each participant in a samplesheet, it:
 
-1. Fills in an SVG template with their name, the event, the date and a signature
-2. Converts the SVG to PDF with [Inkscape](https://inkscape.org/)
+1. Fills in an SVG template
+2. Converts it to PDF with [Inkscape](https://inkscape.org/)
 
 ## Usage
 
 > [!NOTE]
-> If you are new to Nextflow and nf-core, please refer to [this page](https://nf-co.re/docs/get_started/environment_setup/overview) on how to set-up Nextflow. Make sure to [test your setup](https://nf-co.re/docs/get_started/run-your-first-pipeline) with `-profile test` before running the workflow on actual data.
+> New to Nextflow and nf-core? [Set up Nextflow](https://nf-co.re/docs/get_started/environment_setup/overview), then [test your setup](https://nf-co.re/docs/get_started/run-your-first-pipeline) with `-profile test`.
 
-First, prepare a samplesheet with one participant per row:
+Prepare a samplesheet with one participant per row:
 
-`samplesheet.csv`:
-
-```csv
+```csv title="samplesheet.csv"
 name,certificate,place_date,signature,text_line1,text_line2,text_line3
 Ada Lovelace,https://raw.githubusercontent.com/maxulysse/certificate/main/assets/certificate_attendance.svg,"Barcelona, March 24th-26th 2025",Maxime Garcia,nf-core/hackathon,Three days of coding,
 Siobhan O'Brien,https://raw.githubusercontent.com/maxulysse/certificate/main/assets/certificate_attendance.svg,"Barcelona, March 24th-26th 2025",Maxime Garcia,nf-core/hackathon,Three days of coding,
 ```
 
-Now, you can run the pipeline using:
+Run the pipeline:
 
 ```bash
 nextflow run maxulysse/certificate \
@@ -44,24 +42,21 @@ nextflow run maxulysse/certificate \
    --outdir <OUTDIR>
 ```
 
-The certificates are in `<OUTDIR>/pdf/`. Add `--watermark` to print SPECIMEN across them, to share a draft or an example.
+The certificates are in `<OUTDIR>/pdf/`.
 
-See the [usage documentation](docs/usage.md) for all the columns and for [using your own template](docs/usage.md#using-your-own-template), and the [output documentation](docs/output.md) for the files you get.
-
-> [!WARNING]
-> Please provide pipeline parameters via the CLI or Nextflow `-params-file` option. Custom config files including those provided by the `-c` Nextflow option can be used to provide any configuration _**except for parameters**_; see [docs](https://nf-co.re/docs/running/run-pipelines#using-parameter-files).
+See the docs for the [samplesheet and options](docs/usage.md), [your own template](docs/usage.md#using-your-own-template) and the [output](docs/output.md).
 
 ## Credits
 
-maxulysse/certificate was originally written by [Maxime U Garcia](https://github.com/maxulysse).
+Written by [Maxime U Garcia](https://github.com/maxulysse).
 
 ## Contributions and Support
 
-If you would like to contribute to this pipeline, please see the [contributing guidelines](docs/CONTRIBUTING.md).
+See the [contributing guidelines](docs/CONTRIBUTING.md).
 
 ## Citations
 
-An extensive list of references for the tools used by the pipeline can be found in the [`CITATIONS.md`](CITATIONS.md) file.
+The tools used by the pipeline are listed in [`CITATIONS.md`](CITATIONS.md).
 
 This pipeline uses code and infrastructure developed and maintained by the [nf-core](https://nf-co.re) community, reused here under the [MIT license](https://github.com/nf-core/tools/blob/main/LICENSE).
 

@@ -30,8 +30,8 @@ To contribute code to any nf-core pipeline:
 - [ ] Submit a pull request (PR) against the `main` branch and request a review.
 
 > [!NOTE]
-> Unlike most nf-core pipelines, this pipeline works directly on `main` without a `dev` branch.
-> Template updates (`nf-core pipelines sync`) go through the `TEMPLATE` branch: merge the sync PR into `main` with a merge commit, not a squash.
+> This pipeline has no `dev` branch.
+> Merge template sync PRs with a merge commit, not a squash.
 
 If you are not used to this workflow with Git, see the [GitHub documentation](https://help.github.com/en/github/collaborating-with-issues-and-pull-requests) or [Git resources](https://try.github.io/) for more information.
 
@@ -163,4 +163,4 @@ If you update images or graphics, follow the nf-core [style guidelines](https://
 
 ## Pipeline specific contribution guidelines
 
-The test samplesheets download the certificate template from `main`: a change to `assets/certificate_attendance.svg` is only tested once it is merged.
+Tests download `assets/certificate_attendance.svg` from `main`, so changes to it are only tested after merging.

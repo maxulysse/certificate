@@ -1,7 +1,6 @@
 name: utils_nfcore_certificate_pipeline
 description: |
-  Subworkflows specific to the maxulysse/certificate pipeline.
-  PIPELINE_INITIALISATION prints the help and version, validates the parameters and fills in the SVG certificates.
+  PIPELINE_INITIALISATION validates the parameters and fills in the SVG certificates.
   PIPELINE_COMPLETION sends the completion email and prints the summary.
 keywords:
   - certificate
