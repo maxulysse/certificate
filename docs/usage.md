@@ -4,51 +4,56 @@
 
 ## Introduction
 
-<!-- TODO nf-core: Add documentation about anything specific to running your pipeline. For general topics, please point to (and add to) the main nf-core website. -->
+The pipeline fills in an SVG template for each participant in a samplesheet, and converts it to PDF.
 
 ## Samplesheet input
 
-You will need to create a samplesheet with information about the samples you would like to analyse before running the pipeline. Use this parameter to specify its location. It has to be a comma-separated file with 3 columns, and a header row as shown in the examples below.
+Give the pipeline a comma-separated file with a header row and one participant per row:
 
 ```bash
 --input '[path to samplesheet file]'
 ```
 
-### Multiple runs of the same sample
-
-The `sample` identifiers have to be the same when you have re-sequenced the same sample more than once e.g. to increase sequencing depth. The pipeline will concatenate the raw reads before performing any downstream analysis. Below is an example for the same sample sequenced across 3 lanes:
-
 ```csv title="samplesheet.csv"
-sample,fastq_1,fastq_2
-CONTROL_REP1,AEG588A1_S1_L002_R1_001.fastq.gz,AEG588A1_S1_L002_R2_001.fastq.gz
-CONTROL_REP1,AEG588A1_S1_L003_R1_001.fastq.gz,AEG588A1_S1_L003_R2_001.fastq.gz
-CONTROL_REP1,AEG588A1_S1_L004_R1_001.fastq.gz,AEG588A1_S1_L004_R2_001.fastq.gz
+name,certificate,place_date,signature,text_line1,text_line2,text_line3
+Ada Lovelace,https://raw.githubusercontent.com/maxulysse/certificate/main/assets/certificate_attendance.svg,"Barcelona, March 24th-26th 2025",Maxime Garcia,nf-core/hackathon,Three days of coding,
+Siobhan O'Brien,https://raw.githubusercontent.com/maxulysse/certificate/main/assets/certificate_attendance.svg,"Barcelona, March 24th-26th 2025",Maxime Garcia,nf-core/hackathon,Three days of coding,
 ```
 
-### Full samplesheet
+| Column        | Required | Description                                                                                     |
+| ------------- | -------- | ----------------------------------------------------------------------------------------------- |
+| `name`        | Yes      | Name of the participant, also used for the [file name](output.md#certificates). Must be unique. |
+| `certificate` | Yes      | Path or URL of the SVG template, without spaces.                                                |
+| `place_date`  | Yes      | Place and date of the event.                                                                    |
+| `signature`   | Yes      | Name of the person who signs.                                                                   |
+| `text_line1`  | No       | First line of text, such as the name of the event.                                              |
+| `text_line2`  | No       | Second line of text.                                                                            |
+| `text_line3`  | No       | Third line of text.                                                                             |
 
-The pipeline will auto-detect whether a sample is single- or paired-end using the information provided in the samplesheet. The samplesheet can have as many columns as you desire, however, there is a strict requirement for the first 3 columns to match those defined in the table below.
-
-A final samplesheet file consisting of both single- and paired-end data may look something like the one below. This is for 6 samples, where `TREATMENT_REP3` has been sequenced twice.
-
-```csv title="samplesheet.csv"
-sample,fastq_1,fastq_2
-CONTROL_REP1,AEG588A1_S1_L002_R1_001.fastq.gz,AEG588A1_S1_L002_R2_001.fastq.gz
-CONTROL_REP2,AEG588A2_S2_L002_R1_001.fastq.gz,AEG588A2_S2_L002_R2_001.fastq.gz
-CONTROL_REP3,AEG588A3_S3_L002_R1_001.fastq.gz,AEG588A3_S3_L002_R2_001.fastq.gz
-TREATMENT_REP1,AEG588A4_S4_L003_R1_001.fastq.gz,
-TREATMENT_REP2,AEG588A5_S5_L003_R1_001.fastq.gz,
-TREATMENT_REP3,AEG588A6_S6_L003_R1_001.fastq.gz,
-TREATMENT_REP3,AEG588A6_S6_L004_R1_001.fastq.gz,
-```
-
-| Column    | Description                                                                                                                                                                            |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sample`  | Custom sample name. This entry will be identical for multiple sequencing libraries/runs from the same sample. Spaces in sample names are automatically converted to underscores (`_`). |
-| `fastq_1` | Full path to FastQ file for Illumina short reads 1. File has to be gzipped and have the extension ".fastq.gz" or ".fq.gz".                                                             |
-| `fastq_2` | Full path to FastQ file for Illumina short reads 2. File has to be gzipped and have the extension ".fastq.gz" or ".fq.gz".                                                             |
+- Put quotes around a value that contains a comma.
+- A value cannot be only a number: write `March 2025`, not `2025`.
+- The pipeline stops if several participants would get the same file. Add something to tell them apart, such as a middle initial.
 
 An [example samplesheet](../assets/samplesheet.csv) has been provided with the pipeline.
+
+## Using your own template
+
+The pipeline comes with a [certificate of attendance](../assets/certificate_attendance.svg). To use your own, make an SVG file with these texts where the values should go, and set its path in the `certificate` column:
+
+| Text in the template   | Replaced by  |
+| ---------------------- | ------------ |
+| `Participant_Name`     | `name`       |
+| `TEXT_LINE1`           | `text_line1` |
+| `TEXT_LINE2`           | `text_line2` |
+| `TEXT_LINE3`           | `text_line3` |
+| `PLACE_DATE`           | `place_date` |
+| `Signature_To_Replace` | `signature`  |
+
+The container only has Noto fonts. Use Noto Sans or Noto Serif for these texts, and convert texts in other fonts to paths (_Path > Object to Path_ in Inkscape).
+
+## Watermark
+
+Use `--watermark` to print SPECIMEN across the certificates, both SVG and PDF, so drafts and examples cannot be mistaken for real ones.
 
 ## Running the pipeline
 
@@ -122,10 +127,10 @@ To further assist in reproducibility, you can use share and reuse [parameter fil
 
 Use this parameter to choose a configuration profile. Profiles can give configuration presets for different compute environments.
 
-Several generic profiles are bundled with the pipeline which instruct the pipeline to use software packaged using different methods (Docker, Singularity, Podman, Shifter, Charliecloud, Apptainer, Conda) - see below.
+Several generic profiles are bundled with the pipeline which instruct the pipeline to use software packaged using different methods (Docker, Singularity, Podman, Shifter, Charliecloud, Apptainer) - see below.
 
 > [!IMPORTANT]
-> We highly recommend the use of Docker or Singularity containers for full pipeline reproducibility, however when this is not possible, Conda is also supported.
+> The pipeline only runs with containers, Conda is not supported.
 
 The pipeline also dynamically loads configurations from [https://github.com/nf-core/configs](https://github.com/nf-core/configs) when it runs, making multiple config profiles for various institutional clusters available at run time. For more information and to check if your system is supported, please see the [nf-core/configs documentation](https://github.com/nf-core/configs#documentation).
 
@@ -151,8 +156,6 @@ If `-profile` is not specified, the pipeline will run locally and expect all sof
   - A generic configuration profile to be used with [Apptainer](https://apptainer.org/)
 - `wave`
   - A generic configuration profile to enable [Wave](https://seqera.io/wave/) containers. Use together with one of the above (requires Nextflow `24.03.0-edge` or later).
-- `conda`
-  - A generic configuration profile to be used with [Conda](https://conda.io/docs/). Please only use Conda as a last resort i.e. when it's not possible to run the pipeline with Docker, Singularity, Podman, Shifter, Charliecloud, or Apptainer.
 
 ### `-resume`
 
