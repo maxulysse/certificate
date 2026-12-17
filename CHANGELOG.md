@@ -13,26 +13,18 @@ Initial release of maxulysse/certificate, created with the [nf-core](https://nf-
 
 ### `Changed`
 
-- Work directly on `main`, without a `dev` branch
-- Test with Docker only in CI
+- Work directly on `main`
+- Test with Docker only
 
 ### `Fixed`
 
-- Print the watermark on the published SVG certificates too, not only on the PDF
-- Stop when several participants would get the same certificate file, instead of keeping only one
-- Accept names and texts with special characters, such as `O'Brien` or `Tom & Ann`
+- Watermark the SVG certificates too
+- Stop on duplicated participant names
+- Support special characters in names and texts
 - Fix the `Signature` label in the attendance template
-- Set the default branch to `main`, so `nextflow run maxulysse/certificate` finds the pipeline
-- Remove `nextflow.preview.output`, so the pipeline starts on Nextflow 25.10 and later
 
 ### `Dependencies`
 
-- Raise the minimum Nextflow version to 26.04.0
-- Update the nf-core template to 4.2.2
-- Use the `nf-core-utils` plugin 0.8.0 instead of the nf-core utils subworkflows
-
-### `Deprecated`
-
-### `Removed`
-
-- Remove the branch protection and pipeline download workflows
+- Nextflow 26.04.0 or later
+- nf-core template 4.2.2
+- `nf-core-utils` plugin 0.8.0
